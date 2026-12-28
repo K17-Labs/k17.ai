@@ -112,7 +112,7 @@
   const vertex = `
   precision highp float;
   attribute vec4 point;
-  uniform float arm, travel;
+  uniform float arm, travel, arriving;
   uniform vec4 rotation;
   uniform vec2 lean;
   varying vec2 digit, home;
@@ -131,7 +131,7 @@
       // True rotation about the vertical axis, followed by the 3:4:5 turn.
       p.xz = mat2(rotation.x,-rotation.y,rotation.y,rotation.x)*p.xz;
       p.xy = mat2(rotation.z,rotation.w,-rotation.w,rotation.z)*p.xy;
-      p.xy += mix(hub+vec2(6.20,-.18),seat,travel);
+      p.xy += mix(hub+vec2(6.20+.21*(1.-arriving),-.62*(1.-arriving)),seat,travel);
       p.xy += vec2(.28,-.69)*rotation.y;
       depth = p.z*rotation.y/66.;
     }
@@ -198,8 +198,12 @@
   }
   void main() {
     if(arm>.5 && joinX<4.84+.62*smoothstep(.68,1.,travel)) discard;
-    vec4 paint=texture2D(nacre,home/17.);
-    if(arm>.5 && home.x<5.54) paint=texture2D(joint,home/vec2(5.6,17.));
+    vec4 paint=texture2D(nacre,home/17.,-.27);
+    if(arm>.5) {
+      vec4 elbow=texture2D(joint,home/vec2(5.6,17.),-.18);
+      paint=mix(elbow,paint,smoothstep(5.505,5.585,home.x));
+    }
+    paint.rgb/=max(.00392,paint.a);
     float ridge,fleck,tileEdge;
     vec2 v=surface(ridge,fleck,tileEdge);
     vec3 n=vec3(v,1.);
@@ -214,7 +218,7 @@
     vec3 old=normalize(vec3(-.30,-.41,1.15)+vec3(-uv*.34,0.));
     vec3 H=normalize(L+vec3(0.,0.,1.));
     vec3 H0=normalize(old+vec3(0.,0.,1.));
-    float nh=max(0.,dot(n,H)), base=max(0.,dot(n,H0));
+    float nh=clamp(dot(n,H),0.,1.), base=clamp(dot(n,H0),0.,1.);
     float change=dot(n,L-old);
     float reach=clamp(length(lamp)*1.65,0.,1.);
     float sparkle=pow(nh,65.+52.*fleck)-pow(base,65.+52.*fleck);
@@ -232,17 +236,20 @@
     vec3 color=paint.rgb+light;
     color=mix(color,vec3(.61,.65,.76)+.19*nh,edge);
     float coverage=arm>.5 ? arriving : 1.;
-    float a=mix(paint.a,1.,edge)*coverage;
+    float a=mix(smoothstep(.01,.74,paint.a),1.,edge)*coverage;
     gl_FragColor=vec4(clamp(color,0.,1.)*a,a);
   }`
 
 
   function illuminate() {
-    const gl=canvas.getContext('webgl',{
+    const attributes={
       alpha:true, premultipliedAlpha:true, antialias:true, depth:false,
       stencil:false, preserveDrawingBuffer:false, powerPreference:'low-power'
-    })
+    }
+    const gl=canvas.getContext('webgl2',attributes)||canvas.getContext('webgl',attributes)
     if (!gl) return
+    const mipmaps=typeof gl.texStorage2D==='function'
+
     const program=gl.createProgram()
     function attach(kind, source) {
       const s=gl.createShader(kind)
@@ -276,12 +283,17 @@
       textures.push(t)
       gl.activeTexture(gl.TEXTURE0+unit)
       gl.bindTexture(gl.TEXTURE_2D,t)
-      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false)
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true)
       gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE)
       gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE)
       gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR)
       gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR)
       gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,source)
+      // Non-power-of-two mip levels in WebGL2 keep subpixel inlay seams stable.
+      if(mipmaps) {
+        gl.generateMipmap(gl.TEXTURE_2D)
+        gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR)
+      }
       gl.uniform1i(uniform,unit)
     }
     const clamp=(x,min=0,max=1)=>Math.min(max,Math.max(min,x))
