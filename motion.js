@@ -1,13 +1,13 @@
 // 17 rows. Graphic coordinates follow the conventional display order with x reversed.
 (() => {
   'use strict'
-  const master = BigInt('700993887927137262023132845001705635174536202593134365412211597641505173475026840154226971384000110995802537815095706730997342417765904149458877382898483781788608299259911894432860686568529432721978162364696085955848725643966092225546230746850857259358150445094099258072394034951164154219493904933203625193108406272')
+  const master = BigInt('58931704413564105188939314072790499269582769731394800812888008453093842115075198314594247198002387132760802526176341091805544960288686573898472720749689775778465149799251950548659847046225379915092274862564928365949547524885080921906525708047774564912474407031324466213539954527861489864844556318682195369679998832010715442931423566538578774299302537915185754691227090944')
   const vertex = `precision highp float;
 attribute vec2 point;
 varying vec2 paper;
 void main(){
   gl_Position=vec4(point,0.,1.);
-  paper=vec2(8.5)+point*vec2(11.5,-11.5);
+  paper=vec2(19.5,8.5)+point*vec2(21.5,-10.5);
 }
 `
   const fragment = `precision highp float;
@@ -53,13 +53,13 @@ vec4 graph(vec2 p,vec4 data) {
 
 // Analytic intersection with a prism. A ray to the eye travels across the tile
 // as z increases. Cap, fillet, vertical walls and self-occlusion share one depth.
-const vec2 view=vec2(.154,.247);
+const vec2 view=vec2(.204,.315);
 void prism(vec2 p, vec2 c, vec4 d, inout float front, inout vec4 paint){
   if(d.r<.001 || d.b>.999) return;
   float g=d.g, n=hash(c);
   float opening=sin(g*3.14159265);
-  float lift=(.020+g*(.31+.19*n)+opening*(.80+.23*n))*(1.-d.b);
-  float hw=.471+.024*d.b-.034*opening;
+  float lift=(.016+g*(.565+.196*n)+opening*(.83+.21*n))*(1.-d.b);
+  float hw=.470+.027*d.b-.034*opening;
   vec2 o=p-c-.5;
   vec2 entryPoint=(-hw-o)/view, exitPoint=(hw-o)/view;
   float z0=max(max(entryPoint.x,entryPoint.y),0.),z1=min(min(exitPoint.x,exitPoint.y),lift);
@@ -73,38 +73,48 @@ void prism(vec2 p, vec2 c, vec4 d, inout float front, inout vec4 paint){
   float polish=1.-smoothstep(0.,.025+.012*opening+aa*.44,abs(rim));
   vec2 face=abs(q.x)>abs(q.y)?vec2(sign(q.x),0.):vec2(0.,sign(q.y));
   vec2 slope=vec2(n,hash(c.yx+31.));
-  vec2 uv=(paper-8.5)/8.5;
+  vec2 uv=(paper-vec2(19.5,8.5))/vec2(19.5,8.5);
   vec3 normal=normalize(vec3(slope*(.36+.51*opening)+q*.105+face*(.53*polish)+view*(.59-.9*g),1.));
   vec3 light=normalize(vec3(vec2(-.39,-.60)-.33*uv+lamp.xy*1.07,1.));
   vec3 halfV=normalize(light+vec3(-view,1.));
   float nl=dot(normal,light),shine=pow(sat(dot(halfV,normal)),66.);
   float band=dot(normal,vec3(.58,-.7,.14))+.24*n-.21*uv.y+.12*uv.x+.56*opening;
-  vec3 luster=.055*cos(vec3(5.6,6.1,7.15)*band+vec3(1.02,3.12,5.12));
-  vec3 body=mix(vec3(.955,.904,.874),vec3(.699,.818,.936),smoothstep(.16,.7,uv.x*.5+.48+.40*n));
-  vec3 cap=body+vec3(.25*(nl-.62)+.145*n+.28*shine)+luster;
+  vec3 luster=.031*cos(vec3(5.6,6.1,7.15)*band+vec3(1.02,3.12,5.12));
+  vec3 body=mix(vec3(.863,.855,.835),vec3(.643,.763,.884),smoothstep(.12,.82,uv.x*.41+.52+.48*n));
+  vec3 cap=body+vec3(.277*(nl-.64)+.132*n+.215*shine)+luster;
+  cap+=vec3(.042,.048,.055)*peak(dot(q,vec2(.82,.38))+.3*n,6.2);
   cap+=polish*vec3(.22*dot(face,-vec2(.6,.83))+.06);
   float sideRun=sat(z1/max(.01,lift));
-  vec3 wall=mix(vec3(.16,.205,.29),vec3(.505,.588,.710),sideRun);
-  wall+=.090*step(exitPoint.x,exitPoint.y)+.054*n+vec3(.24,.17,.105)*peak(sideRun-.83,440.);
-  float grow=g*1.76-.37-.56*(q.x+q.y)+.13*n;
+  vec3 wall=mix(vec3(.081,.127,.207),vec3(.42,.508,.63),sideRun);
+  wall+=.128*step(exitPoint.x,exitPoint.y)+.054*n+vec3(.254,.229,.192)*peak(sideRun-.81,271.);
+  float grow=g*1.75-.32-.525*(q.x+q.y)+.14*n;
   float line=peak(grow-.46,126.);
   float pearl=smoothstep(.10,.68,grow);
   vec3 ink=vec3(.062,.119,.130)+.022*n+.013*q.y;
   vec3 enamel=mix(ink,mix(wall,cap,top),pearl);
-  enamel+=line*vec3(.27,.34,.37)+.26*d.a;
+  enamel+=line*vec3(.24,.305,.346)+.23*d.a;
   front=z1;
   paint=over(put(enamel,coverage),paint);
 }
 
 
+// The engraved name spans 38.2652 grid units, centred inside 39 samples.
 vec4 shell(vec2 p) {
-  vec4 coat=texture2D(nacre,clamp(p/17.,vec2(0.),vec2(1.)),-.32);
-  vec2 edge=abs(p-8.5)-8.5;
+  p.x-=.3674;
+  const vec2 extent=vec2(38.2652,17.);
+  vec2 map=clamp(p/extent,vec2(0.),vec2(1.));
+  vec2 sampleStep=pixel*.255/extent;
+  vec4 coat=.25*(texture2D(nacre,map+sampleStep)+texture2D(nacre,map-sampleStep)
+              +texture2D(nacre,map+sampleStep*vec2(-1.,1.))+texture2D(nacre,map+sampleStep*vec2(1.,-1.)));
+  vec2 edge=abs(p-.5*extent)-.5*extent;
   float cov=coat.a*(1.-smoothstep(-.5*pixel,.5*pixel,max(edge.x,edge.y)));
   if(cov<=.0001)return vec4(0.);
   vec3 base=coat.rgb/max(.0039,coat.a);
-  vec2 v,uv=(p-8.5)/8.5;
+  vec2 v,uv=(p-.5*extent)/(.5*extent);
   float crease,noise=0.;
+  // Same 1 in both places, with the identical cut and polished ridge.
+  bool second=p.x>17.72;
+  if(second) p.x-=18.5;
   if(p.x<5.2) {
     float f=p.x-4.92+3.36*p.y/17.;
     float m=sign(f)*(.21+.099*cos(.47*p.y+.24*p.x));
@@ -114,7 +124,9 @@ vec4 shell(vec2 p) {
     crease=min(abs(f),abs(cut));
   } else {
     mat2 basis=mat2(-.8,.6,.6,.8);
-    vec2 d=basis*(p-vec2(12.67349333,-1.00512));
+    // The upright 7 and the K's inlaid arms share local surface coordinates.
+    if(second)basis=mat2(1.);
+    vec2 d=second ? p-vec2(6.23,0.) : basis*(p-vec2(12.67349333,-1.00512));
     float split=d.y-.88495*(13.5352-d.x);
     bool cap=split<0.;
     float f=cap?d.y-1.2564-.125*d.x:d.x-7.34186-.354*(17.-d.y);
@@ -141,11 +153,12 @@ vec4 shell(vec2 p) {
                +vec3(.112,.058,-.068)*(peak(arc+.21,25.)-peak(tint+.21,25.))
                +vec3(.101,-.030,.067)*(peak(arc-.69,24.)-peak(tint-.69,24.));
   float glint=seam+.38*peak(shift+.38*noise,31.);
-  return put(base+.167*inc+.115*spec+.145*glint*sat(length(lamp.xy)*2.)+.65*spectrum,cov);
+  return put(base+.146*inc+.108*spec+.132*glint*sat(length(lamp.xy)*2.)+.45*spectrum,cov);
 }
 void main(){
-  aa=pixel*run.x/17.;
-  vec2 p=(paper-8.5)*run.x/17.+vec2(run.x*.5,8.5);
+  float scale=max(1.,run.x/39.);
+  aa=pixel*scale;
+  vec2 p=(paper-vec2(19.5,8.5))*scale+vec2(run.x*.5,8.5);
   vec2 c=floor(p), f=fract(p);
   vec4 d=cell(c);
   vec4 plate=vec4(0.);
@@ -159,16 +172,16 @@ void main(){
   float depth=-1.;
   vec4 solid=vec4(0.);
   prism(p,c,d,depth,solid);
-  if(f.x>.77)prism(p,c+vec2(1.,0.),cell(c+vec2(1.,0.)),depth,solid);
-  if(f.y>.66)prism(p,c+vec2(0.,1.),cell(c+vec2(0.,1.)),depth,solid);
-  if(f.x>.77 && f.y>.66)prism(p,c+1.,cell(c+1.),depth,solid);
+  if(f.x>.655)prism(p,c+vec2(1.,0.),cell(c+vec2(1.,0.)),depth,solid);
+  if(f.y>.517)prism(p,c+vec2(0.,1.),cell(c+vec2(0.,1.)),depth,solid);
+  if(f.x>.655 && f.y>.517)prism(p,c+1.,cell(c+1.),depth,solid);
   // A cutting front seats individual tiles. It trims outside corners, fills inside
   // corners and closes their seams. It never spins or translates the finished K.
   if(d.b>0.) {
-    float s=(d.b*1.18-.09)-dot(f,vec2(.51,.49));
+    float s=(d.b*1.18-.09)-dot(f,vec2(.56,.44));
     float unionEdge=smoothstep(-aa,aa,s);
     solid=mix(solid,plate,unionEdge);
-    solid.rgb+=vec3(.15,.15,.135)*peak(s,220.)*solid.a;
+    solid.rgb+=vec3(.11,.128,.117)*peak(s,137.)*solid.a;
   }
   gl_FragColor=over(solid,base);
 }
@@ -213,36 +226,36 @@ void main(){
       const lit=cells[i+start*17]
       budget+=.83+lit*.72+.09*salt[i]+(r===0?1.65+1.8*Math.cos(1.2*c)**2:0)
       due[i]=budget
-      const x=(c+.5)*17/width, y=(r+.5)*17/width+(17-289/width)/2
-      phaseAge[i]=.074*x+.043*y+.15*salt[i]+.11*Math.sin(.78*y+x*.45)
+      const x=(c+.5)*39/width, y=r+.5
+      phaseAge[i]=.0365*x+.020*y+.125*salt[i]+.081*Math.sin(.78*y+x*.45)
     }
-    for(let i=0;i<count;i++) due[i]=.035+2.98*due[i]/budget
+    for(let i=0;i<count;i++) due[i]=.04+3.56*due[i]/budget
     const original=k===master
     const uniforms=new Float32Array(8)
     function sample(t,delta,pointer) {
-      const focus=pointer&&t>6.1
-      const scale=17/width
+      const focus=pointer&&t>6.97
+      const scale=Math.min(1,39/width)
       for(let i=0;i<count;i++) {
         const c=Math.floor(i/17), r=i%17
         const pos=c*4+r*stride
         const ink=cells[i+start*17]
-        const x=(c+.5)*scale, y=(r-8)*scale+8.5
+        const x=(c+.5-width*.5)*scale+19.5, y=(r-8)*scale+8.5
         const dist=focus?Math.hypot(x-pointer[0],y-pointer[1]):99
         const target=1-phase(dist,1.1,3.25+.28*salt[i])
         const tau=target>eroded[i]?.064:.23+.071*salt[i]
         eroded[i]+=(target-eroded[i])*(1-Math.exp(-delta/tau))
         const undo=eroded[i]
         const age=t-due[i]
-        const h=phase(t,3.24+phaseAge[i],3.94+phaseAge[i])
-        const welded=phase(t,4.63+.66*phaseAge[i],5.36+.66*phaseAge[i])
+        const h=phase(t,3.83+phaseAge[i],4.58+phaseAge[i])
+        const welded=phase(t,4.96+.75*phaseAge[i],5.57+.75*phaseAge[i])
         state[pos]=ink*Math.round(255*phase(age,-.012,.052))
         state[pos+1]=Math.round(255*h*phase(undo,.86,.31))
         state[pos+2]=original?Math.round(255*welded*phase(undo,.29,0)):0
         state[pos+3]=Math.round(255*phase(age,-.024,-.006)*(1-phase(age,.016,.118)))
       }
-      const x=pointer?pointer[0]/8.5-1:.32*Math.sin(t*.67)
+      const x=pointer?pointer[0]/19.5-1:.32*Math.sin(t*.67)
       const y=pointer?pointer[1]/8.5-1:.27*Math.cos(t*.42)
-      uniforms.set([width,t,1-phase(t,3.15,3.95),original?1:0, x,y,
+      uniforms.set([width,t,1-phase(t,3.72,4.38),original?1:0, x,y,
         focus?pointer[0]:-80,focus?pointer[1]:-80])
       return {state, uniforms}
     }
@@ -330,8 +343,8 @@ function drawPage(api) {
     function visibility(){if(document.hidden){pause();release()}else wake()}
     function point(e){
       const b=frame.getBoundingClientRect()
-      const x=(e.clientX-b.left)/b.width*17,y=(e.clientY-b.top)/b.height*17
-      if(x<-.5||x>17.5||y<-.5||y>17.5){release();return}
+      const x=(e.clientX-b.left)/b.width*38.2652+.3674,y=(e.clientY-b.top)/b.height*17
+      if(x<-.5||x>39.5||y<-.5||y>17.5){release();return}
       touch=e.pointerType==='touch'
       destination=[x,y]
       moved=t
@@ -342,11 +355,13 @@ function drawPage(api) {
       request=0
       if(!ready||!live||document.hidden)return
       if(resize){
-        const size=Math.max(1,Math.min(1536,Math.round(canvas.getBoundingClientRect().width*Math.min(2.5,devicePixelRatio||1))))
-        if(size!==canvas.width) {
-          canvas.width=canvas.height=size
-          gl.viewport(0,0,size,size)
-          gl.uniform1f(pixel,23/size)
+        const rect=canvas.getBoundingClientRect()
+        const ratio=Math.min(2.5,devicePixelRatio||1,2304/Math.max(1,rect.width))
+        const w=Math.max(1,Math.round(rect.width*ratio)), h=Math.max(1,Math.round(rect.height*ratio))
+        if(w!==canvas.width||h!==canvas.height) {
+          canvas.width=w;canvas.height=h
+          gl.viewport(0,0,w,h)
+          gl.uniform1f(pixel,43/w)
         }
         resize=false
       }
@@ -368,7 +383,7 @@ function drawPage(api) {
         frame.classList.add('lit')
         shown=played=true
       }
-      if(t<7.3||t-moved<2.3||touch)schedule()
+      if(t<7.45||t-moved<2.3||touch)schedule()
       else timer=setTimeout(schedule,53)
     }
     function activate() {
