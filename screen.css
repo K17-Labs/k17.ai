@@ -233,3 +233,14 @@ html.shallow .contact {margin-top:5px}
   .entry,figure canvas {display:none}
   figure.lit img {opacity:1}
 }
+
+/* Preserve enlarged type in a short landscape viewport by tightening the gaps. */
+@media (max-height:390px) and (min-aspect-ratio:10/11) {
+  main {
+    --my:clamp(4px,calc(16vh - 1.5rem),4.1vh);
+    grid-template-columns:minmax(0,1fr) minmax(0,clamp(41%,7.5rem,55%));
+  }
+  p { line-height:1.22 }
+  .entry { margin-top:clamp(9px,calc(12vh - 1rem),4.25vh); height:clamp(2.65em,16vh,2.9em) }
+  .contact { margin-top:clamp(9px,calc(12vh - .9rem),5vh) }
+}
