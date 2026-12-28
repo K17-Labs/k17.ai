@@ -67,7 +67,7 @@
   const frame = document.querySelector('figure')
   const still = frame.querySelector('img')
   const canvas = frame.querySelector('canvas')
-  let visited = reduced.matches
+  let visited = true // no opening: the mark stands finished from the first frame
   let close
   function start() {
     if (close) close()
