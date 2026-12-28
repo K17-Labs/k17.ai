@@ -98,7 +98,7 @@ figure {
   .contact { font-size: .91rem; margin-top: 3.5vh }
   figure { width: min(36vw,65vh) }
 }
-/* The canvas includes the clearance needed for the fold. */
+/* The canvas includes three cells of clearance around the mark. */
 html, body { overflow-x: clip }
 figure { position: relative; pointer-events: auto; touch-action: pinch-zoom }
 figure img { pointer-events: none }
@@ -241,4 +241,13 @@ html.shallow .contact { margin-top: 5px }
   p { line-height: 1.2; margin-top: 2.2vh }
   .entry { height: max(44px, 2.4em) }
   .contact { margin-top: 2.3vh }
+}
+
+@media (prefers-reduced-motion:no-preference){ figure.preparing img { opacity: 0 } }
+
+/* The picture carries the name. The heading is there for screen readers and search only. */
+h1.sr { grid-area: auto }
+h1 + p { margin-top: 0 }
+@media (aspect-ratio < 10/11), (max-width: 560px) and (height > 470px) {
+  h1 + p { margin-top: min(6.6dvh, 12vw) }
 }
