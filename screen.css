@@ -1,0 +1,244 @@
+@font-face {
+  font-family: "Instrument Sans";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("sans.woff2") format("woff2");
+}
+* { box-sizing: border-box }
+html { color-scheme: light; background: #eef0f4; -webkit-text-size-adjust: 100%; text-size-adjust: 100% }
+body, h1, figure, p { margin: 0 }
+body {
+  font: 400 1rem/1.38 "Instrument Sans", "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  font-kerning: normal;
+}
+main {
+  display: grid;
+  margin-inline: auto;
+  min-height: 100vh;
+  min-height: var(--room, 100dvh);
+  padding: max(var(--my), env(safe-area-inset-top)) max(var(--mx), env(safe-area-inset-right))
+           max(var(--my), env(safe-area-inset-bottom)) max(var(--mx), env(safe-area-inset-left));
+  min-width: 0;
+}
+h1 { grid-area: name; line-height: 0; align-self: center }
+p { grid-area: line; min-width: 0; letter-spacing: -.018em; text-wrap: balance }
+p span { white-space: normal }
+::selection { color: #131519; background: #cad2e5 }
+.contact { grid-area: mail; white-space: nowrap; user-select: all; -webkit-user-select: all }
+figure { grid-area: art; align-self: center; justify-self: center; pointer-events: none }
+img { display: block; width: 100%; height: auto; user-select: none; -webkit-user-select: none }
+
+body {
+  color: #1c1d23;
+  background:
+    radial-gradient(ellipse 74% 91% at 25% 17%, #fbfcfd 0%, transparent 99%),
+    linear-gradient(140deg, #f0f2f6 15%, #e2e5eb 78%, #dbdee7);
+}
+main {
+  --mx: min(11.75vw, 240px);
+  --my: 5vh;
+  width: min(100%, 2010px);
+  grid-template-areas:
+    ".    art"
+    "name art"
+    "line art"
+    "pass art"
+    "mail art"
+    ".    art";
+  grid-template-columns: 43% minmax(0,1fr);
+  grid-template-rows: 1fr auto auto auto auto 1.1fr;
+}
+h1 { width: min(12.3vw, 245px, 26dvh) }
+p {
+  max-width: min(100%,14em);
+  font-size: clamp(1.06rem, 1.67vw, 2rem);
+  line-height: 1.34;
+  letter-spacing: -.026em;
+  margin-top: min(3.9vh, 2.55vw, 3rem);
+}
+p span { display: block }
+.contact {
+  font-size: clamp(.98rem, 1.25vw, 1.48rem);
+  letter-spacing: -.016em;
+  margin-top: min(5.8vh, 4.5vw, 4.6rem);
+  color: #575c6a;
+}
+figure {
+  width: min(40.8vw, 64.6vh, 796px);
+  width: min(40.8vw, 64.6dvh, 796px);
+  justify-self: end;
+  filter: drop-shadow(.21vw .48vw .4vw #393c5824) drop-shadow(1.07vw 2.3vw 2.25vw #4c4f6940);
+}
+@media (aspect-ratio < 10/11), (max-width: 560px) and (height > 470px) {
+  main {
+    --mx: 6vw;
+    --my: 4vh;
+    justify-items: center;
+    text-align: center;
+    grid-template-areas: "." "art" "name" "line" "pass" "mail" ".";
+    grid-template-columns: minmax(0,1fr);
+    grid-template-rows: 1fr auto auto auto auto auto 1.22fr;
+  }
+  figure {
+    width: min(69vw, 37vh, 27rem);
+    width: min(69vw, 34dvh, 27rem, max(100px, 63dvh - 11.8rem));
+    justify-self: center;
+    filter: drop-shadow(.5vw 1.1vw 1vw #41475f20) drop-shadow(2vw 4vw 3.15vw #53567140);
+  }
+  h1 { width: min(25.4vw, 13.5dvh); margin-top: min(6.6dvh, 12vw) }
+  p { font-size: clamp(1rem,4.7vw,1.48rem); margin-top: 2.65vh }
+  .contact { font-size: clamp(.96rem,3.95vw,1.25rem); margin-top: 4.7vh }
+}
+@media (max-height: 470px) and (min-aspect-ratio: 10/11), (min-aspect-ratio: 10/11) and (max-width: 690px) and (min-width: 561px) {
+  main { --mx: 7vw; grid-template-columns: 52% minmax(0,1fr) }
+  h1 { width: min(13.5vw,23vh) }
+  p { font-size: clamp(.85rem,2.8vw,1.14rem); margin-top: 4vh; padding-right: .5rem }
+  .contact { font-size: .91rem; margin-top: 3.5vh }
+  figure { width: min(36vw,65vh) }
+}
+/* The canvas includes the clearance needed for the fold. */
+html, body { overflow-x: clip }
+figure { position: relative; pointer-events: auto; touch-action: pinch-zoom }
+figure img { pointer-events: none }
+figure canvas {
+  position: absolute;
+  pointer-events: none;
+  width: 135.294117647%;
+  height: 135.294117647%;
+  top: -17.647058824%;
+  left: -17.647058824%;
+  visibility: hidden;
+}
+figure.lit canvas { visibility: visible }
+figure.lit img { opacity: 0 }
+.entry {
+  position: relative;
+  grid-area: pass;
+  width: min(90%, clamp(11.75rem, 16vw, 17rem));
+  height: 3em;
+  margin-top: min(4vh, 2.85vw, 3rem);
+  font-size: clamp(1rem, 1.25vw, 1.48rem);
+  line-height: 1;
+  color: #575c6a;
+}
+.entry input {
+  appearance: none;
+  -webkit-appearance: none;
+  box-sizing: border-box;
+  outline: 0;
+  border-radius: 0;
+  color: #232329;
+  background: transparent;
+  padding: .98em 0 .24em;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  font: inherit;
+  font-size: max(16px, 1em);
+  line-height: 1.15;
+  letter-spacing: .1em;
+  text-align: inherit;
+  border: none;
+  border-bottom: 1px solid #838796;
+  caret-color: #35425b;
+  box-shadow: none;
+}
+.entry span {
+  position: absolute;
+  inset: auto 0 .63em;
+  line-height: 1.12;
+  letter-spacing: -.016em;
+  pointer-events: none;
+  transform-origin: left center;
+  transition: transform .2s, color .2s;
+}
+.entry input:focus { border-color: #38445e; box-shadow: 0 1px #38445e }
+.entry:focus-within span, .entry input:not(:placeholder-shown) + span {
+  transform: translateY(-1.2em) scale(.79);
+  color: #434c61;
+}
+.entry input[aria-invalid="true"] { border-color: #94524e; box-shadow: 0 1px #94524e }
+.entry input[aria-invalid="true"] + span { color: #84423f }
+.sr {
+  position: absolute;
+  width: 1px; height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+@media (aspect-ratio < 10/11), (max-width: 560px) and (height > 470px) {
+  .entry { width: min(80%, 12.625rem); margin-top: min(2.65vh, 2rem) }
+  .entry span { transform-origin: center }
+}
+@media (max-height: 470px) and (min-aspect-ratio: 10/11), (min-aspect-ratio: 10/11) and (max-width: 690px) and (min-width: 561px) {
+  .entry { height: 2.78rem; margin-top: 1.8vh; width: min(88%, 12rem) }
+}
+@media (max-height: 520px) {
+  main { --my: 2.5vh }
+  p { margin-top: 2.6vh }
+  .entry { margin-top: 1.7vh }
+  .contact { margin-top: 3.4vh }
+}
+@media (prefers-reduced-motion: reduce) {
+  .entry span { transition: none }
+  figure.lit img { opacity: 1 }
+  figure.lit canvas { visibility: hidden }
+}
+@media (forced-colors: active) {
+  .entry input:focus { outline: 2px solid Highlight; outline-offset: 2px }
+}
+@media print {
+  .entry, figure canvas { display: none }
+  figure.lit img { opacity: 1 }
+}
+
+/* Leave the cursor, field and label inside the visual viewport above the keyboard. */
+html.compact main {
+  --my: 6px;
+  --mx: 5vw;
+  grid-template-columns: minmax(0, 55%) minmax(0, 1fr);
+  grid-template-areas: ". art" "name art" "line art" "pass art" "mail art" ". art";
+  grid-template-rows: 1fr auto auto auto auto 1fr;
+  text-align: left;
+  justify-items: start;
+}
+html.compact figure { width: min(34vw, calc(var(--room) * .64)); justify-self: end }
+html.compact h1 { width: min(17vw, calc(var(--room) * .27)); margin-top: 0 }
+html.compact p { font-size: clamp(.82rem, 3.25vw, 1.1rem); margin-top: min(2.6vw, 10px) }
+html.compact .contact { font-size: .9rem; margin-top: 10px }
+html.compact .entry { margin-top: 7px; width: min(96%, 12rem); height: max(45px, 2.43em) }
+html.compact .entry span { transform-origin: left }
+html.shallow main {
+  --mx: 3vw;
+  --my: 4px;
+  grid-template-areas: ". . art" "name pass art" "line mail art" ". . art";
+  grid-template-columns: minmax(0, 35%) minmax(0, 38%) minmax(0, 1fr);
+  grid-template-rows: 1fr auto auto 1fr;
+  align-items: center;
+}
+html.shallow figure { width: min(20vw, calc(var(--room) * .69)) }
+html.shallow .entry { margin: 0 }
+html.shallow p { font-size: .82rem; margin-top: 5px }
+html.shallow h1 { width: min(14vw, calc(var(--room) * .6)) }
+html.shallow .contact { margin-top: 5px }
+
+/* Keep enlarged type readable when the available block size is short. */
+@media (max-width: 374px) and (max-height: 620px) and (max-aspect-ratio: 9/10) {
+  main { --my: 2vh }
+  figure { width: min(69vw, 34dvh, max(72px, 63dvh - 11.8rem)) }
+  h1 { margin-top: 3.8dvh }
+  p { line-height: 1.24 }
+  .entry { height: max(46px, 2.6em) }
+  .contact { margin-top: 3.3dvh }
+}
+@media (max-height: 360px) and (min-aspect-ratio: 10/11) {
+  main { --my: 1.8vh }
+  p { line-height: 1.2; margin-top: 2.2vh }
+  .entry { height: max(44px, 2.4em) }
+  .contact { margin-top: 2.3vh }
+}
